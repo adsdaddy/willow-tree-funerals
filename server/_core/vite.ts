@@ -3,6 +3,7 @@ import fs from "fs";
 import { type Server } from "http";
 import { nanoid } from "nanoid";
 import path from "path";
+import { applySeoHead, headFor, sitemapXml } from "../seoHead";
 /**
  * Development only: mount Vite in middleware mode.
  *
@@ -66,6 +67,22 @@ export function serveStatic(app: Express) {
     );
   }
 
+  let sitemapStatic: string | null = null;
+  app.get("/sitemap.xml", async (req, res, next) => {
+    try {
+      if (!sitemapStatic) {
+        const filePath = path.resolve(distPath, "sitemap.xml");
+        sitemapStatic = await fs.promises.readFile(filePath, "utf-8");
+      }
+      const xml = await sitemapXml(sitemapStatic);
+      res.setHeader("Content-Type", "application/xml; charset=utf-8");
+      res.setHeader("Cache-Control", "public, max-age=600");
+      res.send(xml);
+    } catch {
+      next();
+    }
+  });
+
   app.use(express.static(distPath, {
     index: false,
     setHeaders: (res, filePath) => {
@@ -88,10 +105,23 @@ export function serveStatic(app: Express) {
     res.status(404).type("text/plain").send("Not found");
   });
 
+  let indexHtmlCache: string | null = null;
   // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
+  app.use("*", async (req, res, next) => {
     // no-transform stops Cloudflare injecting its analytics beacon before consent
     res.setHeader("Cache-Control", "no-cache, no-transform");
-    res.sendFile(path.resolve(distPath, "index.html"));
+    try {
+      if (!indexHtmlCache) {
+        indexHtmlCache = await fs.promises.readFile(
+          path.resolve(distPath, "index.html"),
+          "utf-8"
+        );
+      }
+      const head = await headFor(req.originalUrl);
+      const html = applySeoHead(indexHtmlCache, head);
+      res.type("html").send(html);
+    } catch {
+      res.sendFile(path.resolve(distPath, "index.html"));
+    }
   });
 }
