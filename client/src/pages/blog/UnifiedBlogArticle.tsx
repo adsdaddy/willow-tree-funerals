@@ -40,6 +40,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { COMPANY } from "../../../../shared/company";
+import { topicForPost, BLOG_SEO_OVERRIDES, type BlogTopic } from "../../../../shared/blogTopics";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
@@ -124,7 +125,7 @@ function BackToTop() {
 }
 
 // ── StickyMobileArticleCTA ────────────────────────────────────────────────────
-function StickyMobileArticleCTA() {
+function StickyMobileArticleCTA({ topic }: { topic: BlogTopic }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 400);
@@ -147,10 +148,10 @@ function StickyMobileArticleCTA() {
             <Phone size={14} /> Call Now
           </a>
           <Link
-            href="/contact"
+            href={topic.pageHref}
             className="flex-1 flex items-center justify-center gap-2 bg-brand-royal text-white font-semibold text-sm py-3 rounded-full"
           >
-            Enquire
+            {topic.key === "cost" ? "Get a quote" : "Learn more"}
           </Link>
         </motion.div>
       )}
@@ -159,17 +160,15 @@ function StickyMobileArticleCTA() {
 }
 
 // ── SidebarCTACard ────────────────────────────────────────────────────────────
-function SidebarCTACard() {
+function SidebarCTACard({ topic }: { topic: BlogTopic }) {
   return (
     <div className="rounded-2xl overflow-hidden shadow-xl mb-6">
       <div className="bg-gradient-to-br from-brand-navy via-brand-royal to-blue-500 p-6 text-white relative overflow-hidden">
         <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/5 rounded-full blur-2xl" />
         <div className="relative">
           <img src={COMPANY.assets.logoWhite} alt={COMPANY.name} className="h-7 mb-4 object-contain" />
-          <h3 className="text-base font-bold leading-tight mb-2">Need Help Arranging a Funeral?</h3>
-          <p className="text-white/70 text-xs mb-5 leading-relaxed">
-            Bruce Missen is available 24/7. Call now to speak directly with our Family Care Specialist.
-          </p>
+          <h3 className="text-base font-bold leading-tight mb-2">{topic.heading}</h3>
+          <p className="text-white/70 text-xs mb-5 leading-relaxed">{topic.text}</p>
           <div className="flex items-center gap-3 bg-white/10 rounded-xl p-3 mb-4 backdrop-blur-sm">
             <div className="text-center flex-1">
               <p className="text-white/50 text-[10px] uppercase tracking-wider">Available</p>
@@ -189,10 +188,10 @@ function SidebarCTACard() {
             {COMPANY.phone}
           </a>
           <Link
-            href="/contact"
+            href={topic.pageHref}
             className="block w-full text-center border border-white/30 text-white font-medium py-2.5 rounded-full text-xs hover:bg-white/10 transition-colors"
           >
-            Send an Enquiry
+            {topic.pageLabel}
           </Link>
           <div className="flex items-center justify-center gap-1 mt-4">
             <span className="text-white/60 text-xs">5.0</span>
@@ -209,6 +208,7 @@ function SidebarCTACard() {
 
 // ── SidebarServicesCard ───────────────────────────────────────────────────────
 const SIDEBAR_SERVICES = [
+  { label: "Funeral Prices", href: "/pricing" },
   { label: "Catholic Funerals", href: "/services/catholic-funerals" },
   { label: "Cremation Services", href: "/services/cremation" },
   { label: "Burial Services", href: "/services/burial" },
@@ -391,7 +391,7 @@ function TableOfContents({ content }: { content: string }) {
 }
 
 // ── InContentCTA ──────────────────────────────────────────────────────────────
-function InContentCTA() {
+function InContentCTA({ topic }: { topic: BlogTopic }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -404,10 +404,8 @@ function InContentCTA() {
           <Shield size={24} className="text-white" />
         </div>
         <div className="flex-1">
-          <p className="font-bold text-brand-navy text-lg mb-1">Need Help With a Funeral Arrangement?</p>
-          <p className="text-sm text-gray-600">
-            Bruce Missen is available <strong>24 hours a day, 7 days a week</strong>. Call now to speak directly with our Family Care Specialist.
-          </p>
+          <p className="font-bold text-brand-navy text-lg mb-1">{topic.heading}</p>
+          <p className="text-sm text-gray-600">{topic.text}</p>
         </div>
         <a
           href={COMPANY.phoneHref}
@@ -415,6 +413,23 @@ function InContentCTA() {
         >
           <Phone size={14} /> {COMPANY.phone}
         </a>
+        <Link
+          href={topic.pageHref}
+          className="shrink-0 border border-brand-royal text-brand-royal font-semibold text-sm px-6 py-3.5 rounded-full hover:bg-white transition-all"
+        >
+          {topic.pageLabel}
+        </Link>
+      </div>
+      <div className="px-6 sm:px-8 pb-6">
+        <p className="text-xs text-gray-500 inline">Helpful next steps: </p>
+        {topic.links.map((link, i) => (
+          <span key={link.href} className="text-xs">
+            {i > 0 && <span className="text-gray-400"> · </span>}
+            <Link href={link.href} className="text-brand-royal underline hover:text-brand-navy">
+              {link.label}
+            </Link>
+          </span>
+        ))}
       </div>
     </motion.div>
   );
@@ -671,7 +686,7 @@ function RelatedPostsSection({ slug, staticRelatedSlugs }: { slug: string; stati
 }
 
 // ── ArticleContent ────────────────────────────────────────────────────────────
-function ArticleContent({ content }: { content: string }) {
+function ArticleContent({ content, topic }: { content: string; topic: BlogTopic }) {
   // Remove leading H1 (title already shown in hero header) and strip JSON-LD comments
   const cleaned = content
     .replace(/^#\s+.+\n?/, "")  // strip leading H1
@@ -765,7 +780,7 @@ function ArticleContent({ content }: { content: string }) {
       <div className={proseClasses}>
         <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]} components={markdownComponents as never}>{before}</ReactMarkdown>
       </div>
-      <InContentCTA />
+      <InContentCTA topic={topic} />
       <div className={proseClasses}>
         <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]} components={markdownComponents as never}>{after.replace("<!-- profi_tipp -->", "").replace("<!-- key_takeaway -->", "")}</ReactMarkdown>
       </div>
@@ -801,6 +816,9 @@ function ArticleShell({ article }: { article: ArticleData }) {
   const heroImg = article.heroImage ?? article.imageUrl;
   const readTime = article.readTime ?? article.readingTime;
   const canonicalUrl = article.canonicalUrl;
+
+  const topic = topicForPost(article.slug, article.tags);
+  const seoOverride = BLOG_SEO_OVERRIDES[article.slug];
 
   const articleSchema = {
     "@context": "https://schema.org",
@@ -839,8 +857,8 @@ function ArticleShell({ article }: { article: ArticleData }) {
   return (
     <>
       <SEOHead
-        title={article.metaTitle ?? `${article.title} | ${COMPANY.name}`}
-        description={article.metaDescription ?? article.excerpt ?? ""}
+        title={article.metaTitle ?? seoOverride?.title ?? `${article.title} | ${COMPANY.name}`}
+        description={article.metaDescription ?? seoOverride?.description ?? article.excerpt ?? ""}
         canonical={canonicalUrl}
         ogImage={heroImg ?? undefined}
         schema={[articleSchema, breadcrumbSchema]}
@@ -929,7 +947,7 @@ function ArticleShell({ article }: { article: ArticleData }) {
                   <p className="text-brand-navy font-medium text-sm leading-relaxed italic">{article.excerpt}</p>
                 </div>
               )}
-              <ArticleContent content={article.content} />
+              <ArticleContent content={article.content} topic={topic} />
               <ShareButtons title={article.title} />
               <AuthorBox />
               <RelatedPostsSection slug={article.slug} staticRelatedSlugs={article.staticRelatedSlugs} />
@@ -939,7 +957,7 @@ function ArticleShell({ article }: { article: ArticleData }) {
             <aside className="hidden lg:block">
               <div className="sticky top-6 space-y-0">
                 <TableOfContents content={article.content} />
-                <SidebarCTACard />
+                <SidebarCTACard topic={topic} />
                 <SidebarServicesCard />
                 <SidebarRecentPosts currentSlug={article.slug} />
               </div>
@@ -954,7 +972,7 @@ function ArticleShell({ article }: { article: ArticleData }) {
             <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-6">
               <Shield size={24} className="text-white" />
             </div>
-            <h2 className="text-3xl font-bold mb-3 font-serif">Our Family Care Specialists Are Here for You</h2>
+            <h2 className="text-3xl font-bold mb-3 font-serif">{topic.heading}</h2>
             <p className="text-white/60 mb-8 leading-relaxed">
               Available 24 hours a day, 7 days a week. Call now to speak directly with Bruce Missen - no call centres, no queues.
             </p>
@@ -966,10 +984,10 @@ function ArticleShell({ article }: { article: ArticleData }) {
                 <Phone size={16} /> {COMPANY.phone}
               </a>
               <Link
-                href="/contact"
+                href={topic.pageHref}
                 className="flex items-center justify-center gap-2 border border-white/30 text-white font-semibold py-4 px-8 rounded-full hover:bg-white/10 transition-all"
               >
-                Send an Enquiry <ArrowRight size={14} />
+                {topic.pageLabel} <ArrowRight size={14} />
               </Link>
             </div>
             <div className="flex items-center justify-center gap-1 mt-6">
@@ -983,7 +1001,7 @@ function ArticleShell({ article }: { article: ArticleData }) {
 
         <Footer />
         <BackToTop />
-        <StickyMobileArticleCTA />
+        <StickyMobileArticleCTA topic={topic} />
       </div>
     </>
   );

@@ -1,27 +1,15 @@
-import { COOKIE_NAME } from "@shared/const";
-import { getSessionCookieOptions } from "./_core/cookies";
 import { notifyOwner } from "./_core/notification";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { getDb } from "./db";
 import { sendFormEmail } from "./email";
+import { forwardToEngine } from "./leadEngine";
 import { blogPosts } from "../drizzle/schema";
 import { desc, eq, and } from "drizzle-orm";
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
-  auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
-    logout: publicProcedure.mutation(({ ctx }) => {
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
-    }),
-  }),
 
   // ── Contact form  -  sends email notification to Bruce ──────────────────────
   contact: router({
@@ -56,11 +44,21 @@ export const appRouter = router({
           title: `New Funeral Enquiry from ${input.name}  -  ${input.phone}`,
           content,
         });
-        await sendFormEmail({
-          subject: `New Funeral Enquiry from ${input.name}  -  ${input.phone}`,
-          body: content,
-          replyTo: input.email || undefined,
+        const forwarded = await forwardToEngine({
+          name: input.name,
+          phone: input.phone,
+          email: input.email || undefined,
+          topic: `Funeral enquiry: ${input.enquiryType || "General"}`,
+          message: content,
+          pageUrl: "https://willowtreefunerals.com.au/contact",
         });
+        if (!forwarded) {
+          await sendFormEmail({
+            subject: `New Funeral Enquiry from ${input.name}  -  ${input.phone}`,
+            body: content,
+            replyTo: input.email || undefined,
+          });
+        }
         return { success: true, notified: sent };
       }),
   }),
@@ -104,11 +102,21 @@ export const appRouter = router({
           title: `Pre-Arrangement Enquiry from ${input.name}  -  ${input.serviceType}`,
           content,
         });
-        await sendFormEmail({
-          subject: `Pre-Arrangement Enquiry from ${input.name}  -  ${input.serviceType}`,
-          body: content,
-          replyTo: input.email || undefined,
+        const forwarded = await forwardToEngine({
+          name: input.name,
+          phone: input.phone,
+          email: input.email || undefined,
+          topic: "Pre-arrangement",
+          message: content,
+          pageUrl: "https://willowtreefunerals.com.au/pre-arrange",
         });
+        if (!forwarded) {
+          await sendFormEmail({
+            subject: `Pre-Arrangement Enquiry from ${input.name}  -  ${input.serviceType}`,
+            body: content,
+            replyTo: input.email || undefined,
+          });
+        }
         return { success: true, notified: sent };
       }),
 
@@ -164,11 +172,21 @@ export const appRouter = router({
           title: `Pre-Arrangement Request from ${input.firstName} ${input.lastName}  -  ${input.phone}`,
           content,
         });
-        await sendFormEmail({
-          subject: `Pre-Arrangement Request from ${input.firstName} ${input.lastName}  -  ${input.phone}`,
-          body: content,
-          replyTo: input.email || undefined,
+        const forwarded = await forwardToEngine({
+          name: `${input.firstName} ${input.lastName}`,
+          phone: input.phone,
+          email: input.email || undefined,
+          topic: "Pre-arrangement (full form)",
+          message: content,
+          pageUrl: "https://willowtreefunerals.com.au/pre-arrange",
         });
+        if (!forwarded) {
+          await sendFormEmail({
+            subject: `Pre-Arrangement Request from ${input.firstName} ${input.lastName}  -  ${input.phone}`,
+            body: content,
+            replyTo: input.email || undefined,
+          });
+        }
         return { success: true, notified: sent };
       }),
   }),
@@ -223,11 +241,21 @@ export const appRouter = router({
           title: `Flower Enquiry from ${input.name}  -  ${input.arrangementType}  -  ${input.serviceDate}`,
           content,
         });
-        await sendFormEmail({
-          subject: `Flower Enquiry from ${input.name}  -  ${input.arrangementType}  -  ${input.serviceDate}`,
-          body: content,
-          replyTo: input.email || undefined,
+        const forwarded = await forwardToEngine({
+          name: input.name,
+          phone: input.phone,
+          email: input.email || undefined,
+          topic: "Flower order",
+          message: content,
+          pageUrl: "https://willowtreefunerals.com.au/order-flowers",
         });
+        if (!forwarded) {
+          await sendFormEmail({
+            subject: `Flower Enquiry from ${input.name}  -  ${input.arrangementType}  -  ${input.serviceDate}`,
+            body: content,
+            replyTo: input.email || undefined,
+          });
+        }
         return { success: true, notified: sent };
       }),
   }),

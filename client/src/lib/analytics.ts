@@ -28,7 +28,7 @@ declare global {
 // account-level tag (AW-16467075039) which is sufficient for Smart Bidding.
 const GADS_CONVERSION_LABELS = {
   phone_click: '',       // Google Ads conversion label for phone clicks
-  generate_lead: '',     // Google Ads conversion label for form submissions
+  generate_lead: 'jjn1CL7e6sQdEN-_jqw9', // "WT | Website form submit" (7928983358), created 4 Dec 2026
   whatsapp_click: '',    // Google Ads conversion label for WhatsApp clicks
 } as const;
 
@@ -116,7 +116,7 @@ export function trackContactFormSubmit(): void {
     "generate_lead",
     { event_category: "form", event_label: "contact_form", value: 1 },
   );
-  trackGAdsConversion('generate_lead');
+  trackGAdsConversion('generate_lead', 100);
 }
 
 /**
@@ -138,7 +138,7 @@ export function trackPreArrangeFormSubmit(): void {
     "generate_lead",
     { event_category: "form", event_label: "pre_arrange_form", value: 1 },
   );
-  trackGAdsConversion('generate_lead');
+  trackGAdsConversion('generate_lead', 100);
 }
 
 /**
@@ -148,19 +148,8 @@ export function trackPreArrangeFormSubmit(): void {
  * Meta: Lead (standard)
  */
 export function trackFlowersFormSubmit(): void {
-  // Fire the GA4 event that Google Ads imports as a conversion
-  trackEvent(
-    "Ads_Form_Submit",
-    { event_category: "form", event_label: "flowers_enquiry_form", value: 1 },
-    "Lead",
-    { content_name: "flowers_enquiry_form" },
-  );
-  // Also fire legacy event name for GA4 reporting continuity
-  trackEvent(
-    "generate_lead",
-    { event_category: "form", event_label: "flowers_enquiry_form", value: 1 },
-  );
-  trackGAdsConversion('generate_lead');
+  // A flower order is not a funeral enquiry: GA4 only, no Ads conversion, no Meta Lead, no lead events (4 Dec 2026).
+  trackEvent("flowers_order", { event_category: "form", event_label: "flowers_enquiry_form" });
 }
 
 /**
@@ -182,7 +171,7 @@ export function trackObituaryFormSubmit(): void {
     "generate_lead",
     { event_category: "form", event_label: "obituary_form", value: 1 },
   );
-  trackGAdsConversion('generate_lead');
+  trackGAdsConversion('generate_lead', 100);
 }
 
 /**
@@ -223,13 +212,11 @@ export function trackWhatsAppClick(source: string = "unknown"): void {
 
 /**
  * Track a page view manually (used for SPA route changes).
- * GA4 handles page views automatically via config; this is for Meta Pixel.
+ * Meta Pixel page views; GA4 tracks its own.
  */
-export function trackPageView(path: string): void {
+export function trackPageView(_path: string): void {
+  // GA4 records page views itself: the landing page via gtag config, route changes via enhanced measurement (history events).
   if (typeof window.fbq === "function") {
     window.fbq("track", "PageView");
-  }
-  if (typeof window.gtag === "function") {
-    window.gtag("event", "page_view", { page_path: path });
   }
 }
