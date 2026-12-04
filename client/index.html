@@ -90,6 +90,7 @@
             // Configure Google Ads on the same gtag instance (no second script needed)
             if (window.__GADS_ID) {
               gtag('config', window.__GADS_ID);
+              gtag('config', window.__GADS_ID + '/1h6jCMHe6sQdEN-_jqw9', { phone_conversion_number: '02 8776 1667' }); // "WT | Calls from website 60s+" (7928983361)
             }
           };
         } else if (window.__GADS_ID) {
@@ -98,7 +99,7 @@
           ga.async = true;
           ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.__GADS_ID;
           document.head.appendChild(ga);
-          ga.onload = function() { gtag('js', new Date()); gtag('config', window.__GADS_ID); };
+          ga.onload = function() { gtag('js', new Date()); gtag('config', window.__GADS_ID); gtag('config', window.__GADS_ID + '/1h6jCMHe6sQdEN-_jqw9', { phone_conversion_number: '02 8776 1667' }); };
         }
         // Load Meta Pixel
         if (window.__META_PIXEL_ID && /^\d+$/.test(window.__META_PIXEL_ID)) {

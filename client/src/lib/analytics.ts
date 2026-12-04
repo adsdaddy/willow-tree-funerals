@@ -28,7 +28,7 @@ declare global {
 // account-level tag (AW-16467075039) which is sufficient for Smart Bidding.
 const GADS_CONVERSION_LABELS = {
   phone_click: '',       // Google Ads conversion label for phone clicks
-  generate_lead: '',     // Google Ads conversion label for form submissions
+  generate_lead: 'jjn1CL7e6sQdEN-_jqw9', // "WT | Website form submit" (7928983358), created 4 Dec 2026
   whatsapp_click: '',    // Google Ads conversion label for WhatsApp clicks
 } as const;
 
@@ -116,7 +116,7 @@ export function trackContactFormSubmit(): void {
     "generate_lead",
     { event_category: "form", event_label: "contact_form", value: 1 },
   );
-  trackGAdsConversion('generate_lead');
+  trackGAdsConversion('generate_lead', 100);
 }
 
 /**
@@ -138,7 +138,7 @@ export function trackPreArrangeFormSubmit(): void {
     "generate_lead",
     { event_category: "form", event_label: "pre_arrange_form", value: 1 },
   );
-  trackGAdsConversion('generate_lead');
+  trackGAdsConversion('generate_lead', 100);
 }
 
 /**
@@ -160,7 +160,7 @@ export function trackFlowersFormSubmit(): void {
     "generate_lead",
     { event_category: "form", event_label: "flowers_enquiry_form", value: 1 },
   );
-  trackGAdsConversion('generate_lead');
+  trackGAdsConversion('generate_lead', 100);
 }
 
 /**
@@ -182,7 +182,7 @@ export function trackObituaryFormSubmit(): void {
     "generate_lead",
     { event_category: "form", event_label: "obituary_form", value: 1 },
   );
-  trackGAdsConversion('generate_lead');
+  trackGAdsConversion('generate_lead', 100);
 }
 
 /**
