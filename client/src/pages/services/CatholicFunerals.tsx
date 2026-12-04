@@ -21,8 +21,9 @@ export default function CatholicFunerals() {
       }}
       hero={{
         label: "Catholic Funerals",
-        heading: "Faithful, Reverent Catholic Funeral Services",
+        heading: "Catholic Funerals in Sydney",
         subheading: "Coordinating Requiem Masses and Catholic burial services with your parish priest across all of Sydney's southern communities.",
+        priceLine: "Published prices · Itemised written quote",
         image: HERO_IMG,
       }}
       intro={`At Willow Tree Funerals, we understand that for Catholic families, a funeral is not merely a farewell  -  it is a sacred liturgical celebration of the resurrection and the promise of eternal life. Our team has deep experience coordinating Catholic funeral Masses with parish priests across the St George, Sutherland Shire, and South West Sydney dioceses. From the initial notification of death through to the Rite of Committal at the graveside, every step is conducted with the reverence and care your faith demands.`}

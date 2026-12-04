@@ -34,7 +34,7 @@ const schema = {
       "name": "How much does a funeral cost in Sydney?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Funeral costs in Sydney vary depending on the type of service. A simple direct cremation starts from approximately $2,200. A full funeral service with cremation typically ranges from $5,000–$9,000. A full funeral service with burial typically ranges from $8,000–$15,000+, depending on cemetery fees. Willow Tree Funerals provides transparent, itemised pricing with no hidden fees."
+        "text": "Funeral costs in Sydney vary depending on the type of service. At Willow Tree Funerals, direct cremation starts from $3,100, a funeral service with cremation from $7,500, and a funeral service with burial from $9,500 plus cemetery fees. Willow Tree Funerals provides transparent, itemised pricing with no hidden fees."
       }
     },
     {
@@ -197,7 +197,7 @@ export default function Pricing() {
     <>
       <SEOHead
         title="Funeral Pricing Sydney | Transparent Funeral Costs | Willow Tree Funerals"
-        description="Transparent funeral pricing with no hidden fees. Willow Tree Funerals, Hurstville. Direct cremation from $2,200. Full funeral services from $5,500. Call 02 8776 1667 for a personalised quote."
+        description="Published funeral prices, no hidden fees. Direct cremation from $3,100, cremation service from $7,500, burial service from $9,500. Call 02 8776 1667 for an itemised quote."
         canonical="/pricing"
         schema={schema}
       />

@@ -17,8 +17,9 @@ export default function CelebrationOfLife() {
       }}
       hero={{
         label: "Celebration of Life",
-        heading: "A Joyful Tribute to a Life Well Lived",
+        heading: "Celebration of Life and Memorial Services in Sydney",
         subheading: "Personalised celebration of life services that honour your loved one's passions, stories, and the lives they touched.",
+        priceLine: "Published prices · Itemised written quote",
         image: COMPANY.assets.chapelInterior,
       }}
       intro={`A Celebration of Life is a beautiful, personalised service that focuses on honouring who your loved one truly was  -  their passions, their humour, their relationships, and the legacy they leave behind. While a traditional funeral centres on the solemnity of loss, a Celebration of Life embraces joy, gratitude, and the richness of a life fully lived. At Willow Tree Funerals, we help families create deeply meaningful tributes that feel authentic, warm, and uniquely personal  -  whether held at a chapel, a garden, a favourite venue, or even a sporting club.`}

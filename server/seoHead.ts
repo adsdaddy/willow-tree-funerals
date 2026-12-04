@@ -3,6 +3,7 @@ import path from "path";
 import { blogPosts } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
 import { getDb } from "./db";
+import { BLOG_SEO_OVERRIDES } from "../shared/blogTopics";
 
 export type SeoHead = {
   title: string;
@@ -142,8 +143,8 @@ export async function headFor(urlPath: string): Promise<SeoHead | null> {
       }
 
       return {
-        title: `${post.title} | Willow Tree Funerals`,
-        description: post.excerpt,
+        title: BLOG_SEO_OVERRIDES[slug]?.title ?? `${post.title} | Willow Tree Funerals`,
+        description: BLOG_SEO_OVERRIDES[slug]?.description ?? post.excerpt,
         canonical: `https://willowtreefunerals.com.au/blog/${slug}`,
         ogImage,
         schema: null,
