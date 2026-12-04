@@ -148,19 +148,8 @@ export function trackPreArrangeFormSubmit(): void {
  * Meta: Lead (standard)
  */
 export function trackFlowersFormSubmit(): void {
-  // Fire the GA4 event that Google Ads imports as a conversion
-  trackEvent(
-    "Ads_Form_Submit",
-    { event_category: "form", event_label: "flowers_enquiry_form", value: 1 },
-    "Lead",
-    { content_name: "flowers_enquiry_form" },
-  );
-  // Also fire legacy event name for GA4 reporting continuity
-  trackEvent(
-    "generate_lead",
-    { event_category: "form", event_label: "flowers_enquiry_form", value: 1 },
-  );
-  trackGAdsConversion('generate_lead', 100);
+  // A flower order is not a funeral enquiry: GA4 only, no Ads conversion, no Meta Lead, no lead events (4 Dec 2026).
+  trackEvent("flowers_order", { event_category: "form", event_label: "flowers_enquiry_form" });
 }
 
 /**

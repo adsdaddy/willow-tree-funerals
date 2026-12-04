@@ -206,8 +206,8 @@ export default function Contact() {
               </div>
             </div>
 
-            {/* Contact Form */}
-            <div>
+            {/* Contact Form: first on mobile, right column on desktop */}
+            <div className="order-first lg:order-none">
               {/* Testimonial above form  -  social proof at decision point */}
               <div className="bg-brand-navy/5 border-l-4 border-brand-royal p-5 mb-8">
                 <p className="font-serif italic text-brand-navy text-sm leading-relaxed mb-3">
