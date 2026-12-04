@@ -223,19 +223,11 @@ export function trackWhatsAppClick(source: string = "unknown"): void {
 
 /**
  * Track a page view manually (used for SPA route changes).
- * GA4: the landing page view comes from gtag config; this sends later in-app route changes.
+ * Meta Pixel page views; GA4 tracks its own.
  */
-let firstPageView = true;
-export function trackPageView(path: string): void {
+export function trackPageView(_path: string): void {
+  // GA4 records page views itself: the landing page via gtag config, route changes via enhanced measurement (history events).
   if (typeof window.fbq === "function") {
     window.fbq("track", "PageView");
-  }
-  // The landing page_view comes from gtag config (index.html); this one would be queued before config and lost.
-  if (firstPageView) {
-    firstPageView = false;
-    return;
-  }
-  if (typeof window.gtag === "function") {
-    window.gtag("event", "page_view", { page_path: path });
   }
 }

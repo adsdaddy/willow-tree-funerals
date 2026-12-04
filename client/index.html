@@ -85,7 +85,7 @@
           document.head.appendChild(s);
           s.onload = function() {
             gtag('js', new Date());
-            // config sends the landing page_view; the app sends later route changes
+            // config sends the landing page_view; enhanced measurement sends route changes
             gtag('config', window.__GA4_ID);
             // Configure Google Ads on the same gtag instance (no second script needed)
             if (window.__GADS_ID) {
