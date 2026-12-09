@@ -5,6 +5,7 @@
  * Includes: Flower enquiry form with arrangement type, delivery address, service date, contact details
  */
 
+import { getVisit } from "@/lib/visit";
 import { useState } from "react";
 import { Link } from "wouter";
 import { Phone, ChevronRight, Flower, Truck, Heart, Mail, CheckCircle2, AlertCircle, CalendarDays, MapPin, User, MessageSquare, Loader2 } from "lucide-react";
@@ -123,6 +124,7 @@ function FlowerEnquiryForm() {
     e.preventDefault();
     if (!validate()) return;
     mutation.mutate({
+      visit: getVisit(),
       arrangementType: form.arrangementType,
       customArrangement: form.customArrangement || undefined,
       deliveryAddress: form.deliveryAddress,

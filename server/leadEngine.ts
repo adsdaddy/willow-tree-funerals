@@ -1,3 +1,5 @@
+import { sourceOf, type Visit } from "../shared/attribution";
+
 export async function forwardToEngine(lead: {
   name: string;
   phone: string;
@@ -5,6 +7,7 @@ export async function forwardToEngine(lead: {
   topic: string;
   message: string;
   pageUrl: string;
+  visit?: Visit;
 }): Promise<boolean> {
   const url = process.env.LEAD_ENGINE_URL?.replace(/\/+$/, "");
   const site = process.env.LEAD_ENGINE_SITE;
@@ -22,6 +25,16 @@ export async function forwardToEngine(lead: {
     consent: true,
     page_url: lead.pageUrl,
   };
+
+  if (lead.visit) {
+    // Slices match the engine's limits: a longer value would reject the whole lead.
+    const from = sourceOf(lead.visit);
+    body.page_url = (lead.visit.landing || lead.pageUrl).slice(0, 512);
+    body.utm_source = from.source.slice(0, 255);
+    body.utm_medium = from.medium.slice(0, 255);
+    if (from.campaign) body.utm_campaign = from.campaign.slice(0, 255);
+    if (lead.visit.referrer) body.referrer = lead.visit.referrer.slice(0, 512);
+  }
 
   if (lead.email && lead.email.length > 0) {
     body.email = lead.email;

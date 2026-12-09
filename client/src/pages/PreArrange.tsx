@@ -4,6 +4,7 @@
  * Steps: Personal Details → Service Preferences → Final Wishes → Confirmation
  */
 
+import { getVisit } from "@/lib/visit";
 import { useState } from "react";
 import { Link } from "wouter";
 import {
@@ -77,6 +78,7 @@ export default function PreArrange() {
   const handleSubmit = () => {
     setError(null);
     submitMutation.mutate({
+      visit: getVisit(),
       firstName: form.firstName,
       lastName: form.lastName,
       dateOfBirth: form.dateOfBirth,

@@ -5,6 +5,9 @@ import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
 import "./index.css";
+import { rememberVisit } from "@/lib/visit";
+
+rememberVisit();
 
 const queryClient = new QueryClient();
 

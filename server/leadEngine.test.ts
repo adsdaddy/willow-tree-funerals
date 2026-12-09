@@ -246,4 +246,18 @@ describe("forwardToEngine", () => {
 
     expect(mockFetch.mock.calls[0][0]).toBe("https://willowtree.my.adsdaddy.ai/api/site/le/v1/contact");
   });
+
+  it("sends the lead source, cut to the engine's limits", async () => {
+    setEnv("https://willowtree.my.adsdaddy.ai", "test-site", "test-token");
+    mockFetch.mockResolvedValue({ ok: true, json: async () => ({ ok: true }) });
+    const landing = `https://willowtreefunerals.com.au/services/burial?gclid=${"x".repeat(600)}`;
+    await forwardToEngine({
+      name: "John Smith", phone: "0400123456", topic: "Funeral enquiry", message: "Hi",
+      pageUrl: "https://willowtreefunerals.com.au/contact",
+      visit: { landing, referrer: "https://www.google.com/", at: 0 },
+    });
+    const body = JSON.parse(mockFetch.mock.calls[0][1].body as string);
+    expect(body).toMatchObject({ utm_source: "google", utm_medium: "cpc", referrer: "https://www.google.com/" });
+    expect(body.page_url).toBe(landing.slice(0, 512));
+  });
 });
