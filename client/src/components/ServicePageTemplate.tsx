@@ -50,6 +50,7 @@ interface ServicePageProps {
     heading: string;
     subheading: string;
     image: string;
+    priceLine?: string;
   };
   intro: string;
   includes: string[];
@@ -149,6 +150,14 @@ export default function ServicePageTemplate({
             {hero.heading}
           </h1>
           <p className="text-white/75 text-lg max-w-2xl leading-relaxed mb-8">{hero.subheading}</p>
+          {hero.priceLine && (
+            <Link
+              href="/pricing"
+              className="inline-block text-brand-gold font-semibold text-base mb-6 hover:underline"
+            >
+              {hero.priceLine}
+            </Link>
+          )}
           <div className="flex flex-col sm:flex-row gap-4">
             <a href={COMPANY.phoneHref} className="btn-royal flex items-center gap-2">
               <Phone size={15} aria-hidden="true" /> Call {COMPANY.phone}

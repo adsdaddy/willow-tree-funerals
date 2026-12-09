@@ -114,6 +114,12 @@ export default function SuburbPageTemplate({
               {heroHeading}
             </h1>
             <p className="text-white/70 text-lg leading-relaxed mb-8">{heroSubheading}</p>
+            <Link
+              href="/pricing"
+              className="inline-block text-brand-gold font-semibold text-base mb-6 hover:underline"
+            >
+              Direct cremation from $3,100 · Itemised written quote
+            </Link>
             <div className="flex flex-col sm:flex-row gap-3">
               <a href={COMPANY.phoneHref} className="btn-royal flex items-center justify-center gap-2">
                 <Phone size={14} /> Call {COMPANY.phone}

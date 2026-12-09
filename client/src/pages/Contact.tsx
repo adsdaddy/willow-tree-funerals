@@ -6,6 +6,7 @@
  * CRO: Phone number above fold, both locations, contact form
  */
 
+import { getVisit } from "@/lib/visit";
 import { useState, useEffect } from "react";
 import { Phone, Mail, MapPin, Clock, ChevronRight, CheckCircle2, Loader2 } from "lucide-react";
 import Nav from "../components/Nav";
@@ -91,7 +92,7 @@ export default function Contact() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError("");
-    contactMutation.mutate(formData);
+    contactMutation.mutate({ ...formData, visit: getVisit() });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -206,8 +207,8 @@ export default function Contact() {
               </div>
             </div>
 
-            {/* Contact Form */}
-            <div>
+            {/* Contact Form: first on mobile, right column on desktop */}
+            <div className="order-first lg:order-none">
               {/* Testimonial above form  -  social proof at decision point */}
               <div className="bg-brand-navy/5 border-l-4 border-brand-royal p-5 mb-8">
                 <p className="font-serif italic text-brand-navy text-sm leading-relaxed mb-3">

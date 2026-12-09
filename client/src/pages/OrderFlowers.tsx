@@ -5,6 +5,7 @@
  * Includes: Flower enquiry form with arrangement type, delivery address, service date, contact details
  */
 
+import { getVisit } from "@/lib/visit";
 import { useState } from "react";
 import { Link } from "wouter";
 import { Phone, ChevronRight, Flower, Truck, Heart, Mail, CheckCircle2, AlertCircle, CalendarDays, MapPin, User, MessageSquare, Loader2 } from "lucide-react";
@@ -16,9 +17,9 @@ import { COMPANY } from "../../../shared/company";
 import { trpc } from "@/lib/trpc";
 import { trackFlowersFormSubmit } from "@/lib/analytics";
 
-const BUTTERFLY_FLOWERS = "https://d2xsxph8kpxj0f.cloudfront.net/310519663451841155/mxnFESxuEjBzvxvPzCeyFt/IMG-20230517-WA0056_b5a70d37.jpg";
-const BIRDCAGE_GARDEN   = "https://d2xsxph8kpxj0f.cloudfront.net/310519663451841155/mxnFESxuEjBzvxvPzCeyFt/IMG-20250724-WA0048_67323615.jpg";
-const CASKET_CATHEDRAL  = "https://d2xsxph8kpxj0f.cloudfront.net/310519663451841155/mxnFESxuEjBzvxvPzCeyFt/casket-cathedral_upscaled_1a1ea687.jpg";
+const BUTTERFLY_FLOWERS = "/media/IMG-20230517-WA0056_b5a70d37.jpg";
+const BIRDCAGE_GARDEN   = "/media/IMG-20250724-WA0048_67323615.jpg";
+const CASKET_CATHEDRAL  = "/media/casket-cathedral_upscaled_1a1ea687.jpg";
 
 const ARRANGEMENT_TYPES = [
   "Wreath Tribute",
@@ -123,6 +124,7 @@ function FlowerEnquiryForm() {
     e.preventDefault();
     if (!validate()) return;
     mutation.mutate({
+      visit: getVisit(),
       arrangementType: form.arrangementType,
       customArrangement: form.customArrangement || undefined,
       deliveryAddress: form.deliveryAddress,

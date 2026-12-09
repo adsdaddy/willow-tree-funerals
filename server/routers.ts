@@ -1,27 +1,19 @@
-import { COOKIE_NAME } from "@shared/const";
-import { getSessionCookieOptions } from "./_core/cookies";
 import { notifyOwner } from "./_core/notification";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { getDb } from "./db";
 import { sendFormEmail } from "./email";
+import { forwardToEngine } from "./leadEngine";
+import { cameFromLines } from "../shared/attribution";
 import { blogPosts } from "../drizzle/schema";
 import { desc, eq, and } from "drizzle-orm";
 
+// A broken source value must never block an enquiry, hence catch().
+const visitSchema = z.object({ landing: z.string(), referrer: z.string(), at: z.number() }).optional().catch(undefined);
+
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
-  auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
-    logout: publicProcedure.mutation(({ ctx }) => {
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
-    }),
-  }),
 
   // ── Contact form  -  sends email notification to Bruce ──────────────────────
   contact: router({
@@ -34,6 +26,7 @@ export const appRouter = router({
           suburb: z.string().optional(),
           enquiryType: z.string().optional(),
           message: z.string().optional(),
+          visit: visitSchema,
         })
       )
       .mutation(async ({ input }) => {
@@ -51,16 +44,27 @@ export const appRouter = router({
           `Submitted via willowtreefunerals.com.au/contact`,
           `Reply to: director@willowtreefunerals.com.au | 02 8776 1667`,
         ];
-        const content = lines.join("\n");
+        const content = [...cameFromLines(input.visit), ...lines].join("\n");
         const sent = await notifyOwner({
           title: `New Funeral Enquiry from ${input.name}  -  ${input.phone}`,
           content,
         });
-        await sendFormEmail({
-          subject: `New Funeral Enquiry from ${input.name}  -  ${input.phone}`,
-          body: content,
-          replyTo: input.email || undefined,
+        const forwarded = await forwardToEngine({
+          name: input.name,
+          phone: input.phone,
+          email: input.email || undefined,
+          topic: `Funeral enquiry: ${input.enquiryType || "General"}`,
+          message: content,
+          pageUrl: "https://willowtreefunerals.com.au/contact",
+          visit: input.visit,
         });
+        if (!forwarded) {
+          await sendFormEmail({
+            subject: `New Funeral Enquiry from ${input.name}  -  ${input.phone}`,
+            body: content,
+            replyTo: input.email || undefined,
+          });
+        }
         return { success: true, notified: sent };
       }),
   }),
@@ -77,6 +81,7 @@ export const appRouter = router({
           email: z.string().email().optional().or(z.literal("")),
           suburb: z.string().optional(),
           notes: z.string().optional(),
+          visit: visitSchema,
         })
       )
       .mutation(async ({ input }) => {
@@ -99,16 +104,27 @@ export const appRouter = router({
           `Submitted via willowtreefunerals.com.au/pre-arrange`,
           `Reply to: director@willowtreefunerals.com.au | 02 8776 1667`,
         ];
-        const content = lines.join("\n");
+        const content = [...cameFromLines(input.visit), ...lines].join("\n");
         const sent = await notifyOwner({
           title: `Pre-Arrangement Enquiry from ${input.name}  -  ${input.serviceType}`,
           content,
         });
-        await sendFormEmail({
-          subject: `Pre-Arrangement Enquiry from ${input.name}  -  ${input.serviceType}`,
-          body: content,
-          replyTo: input.email || undefined,
+        const forwarded = await forwardToEngine({
+          name: input.name,
+          phone: input.phone,
+          email: input.email || undefined,
+          topic: "Pre-arrangement",
+          message: content,
+          pageUrl: "https://willowtreefunerals.com.au/pre-arrange",
+          visit: input.visit,
         });
+        if (!forwarded) {
+          await sendFormEmail({
+            subject: `Pre-Arrangement Enquiry from ${input.name}  -  ${input.serviceType}`,
+            body: content,
+            replyTo: input.email || undefined,
+          });
+        }
         return { success: true, notified: sent };
       }),
 
@@ -130,6 +146,7 @@ export const appRouter = router({
           musicPreferences: z.string().optional(),
           readingPreferences: z.string().optional(),
           howDidYouHear: z.string().optional(),
+          visit: visitSchema,
         })
       )
       .mutation(async ({ input }) => {
@@ -159,16 +176,27 @@ export const appRouter = router({
           `Submitted via willowtreefunerals.com.au/pre-arrange (full form)`,
           `Reply to: director@willowtreefunerals.com.au | 02 8776 1667`,
         ];
-        const content = lines.join("\n");
+        const content = [...cameFromLines(input.visit), ...lines].join("\n");
         const sent = await notifyOwner({
           title: `Pre-Arrangement Request from ${input.firstName} ${input.lastName}  -  ${input.phone}`,
           content,
         });
-        await sendFormEmail({
-          subject: `Pre-Arrangement Request from ${input.firstName} ${input.lastName}  -  ${input.phone}`,
-          body: content,
-          replyTo: input.email || undefined,
+        const forwarded = await forwardToEngine({
+          name: `${input.firstName} ${input.lastName}`,
+          phone: input.phone,
+          email: input.email || undefined,
+          topic: "Pre-arrangement (full form)",
+          message: content,
+          pageUrl: "https://willowtreefunerals.com.au/pre-arrange",
+          visit: input.visit,
         });
+        if (!forwarded) {
+          await sendFormEmail({
+            subject: `Pre-Arrangement Request from ${input.firstName} ${input.lastName}  -  ${input.phone}`,
+            body: content,
+            replyTo: input.email || undefined,
+          });
+        }
         return { success: true, notified: sent };
       }),
   }),
@@ -191,6 +219,7 @@ export const appRouter = router({
           email: z.string().email().optional().or(z.literal("")),
           // Additional
           additionalNotes: z.string().optional(),
+          visit: visitSchema,
         })
       )
       .mutation(async ({ input }) => {
@@ -218,16 +247,27 @@ export const appRouter = router({
           `Submitted via willowtreefunerals.com.au/order-flowers`,
           `Reply to: director@willowtreefunerals.com.au | 02 8776 1667`,
         ].filter((l): l is string => l !== null);
-        const content = lines.join("\n");
+        const content = [...cameFromLines(input.visit), ...lines].join("\n");
         const sent = await notifyOwner({
           title: `Flower Enquiry from ${input.name}  -  ${input.arrangementType}  -  ${input.serviceDate}`,
           content,
         });
-        await sendFormEmail({
-          subject: `Flower Enquiry from ${input.name}  -  ${input.arrangementType}  -  ${input.serviceDate}`,
-          body: content,
-          replyTo: input.email || undefined,
+        const forwarded = await forwardToEngine({
+          name: input.name,
+          phone: input.phone,
+          email: input.email || undefined,
+          topic: "Flower order",
+          message: content,
+          pageUrl: "https://willowtreefunerals.com.au/order-flowers",
+          visit: input.visit,
         });
+        if (!forwarded) {
+          await sendFormEmail({
+            subject: `Flower Enquiry from ${input.name}  -  ${input.arrangementType}  -  ${input.serviceDate}`,
+            body: content,
+            replyTo: input.email || undefined,
+          });
+        }
         return { success: true, notified: sent };
       }),
   }),
